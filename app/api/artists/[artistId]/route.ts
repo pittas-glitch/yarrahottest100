@@ -1,0 +1,4 @@
+import { NextResponse } from "next/server";
+import { requireUser } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+export async function GET(_:Request,{params}:{params:Promise<{artistId:string}>}){try{const user=await requireUser(); const {artistId}=await params; const artist=await prisma.artist.findUnique({where:{id:artistId},include:{songs:{orderBy:{title:"asc"},select:{id:true,title:true,userAdded:true}},submissions:{where:{userId:user.id},select:{lovesArtist:true,completedAt:true}}}}); if(!artist)return NextResponse.json({error:"Artist not found."},{status:404}); const votes=await prisma.vote.findMany({where:{userId:user.id,artistId:artist.id},select:{songId:true,rating:true}}); return NextResponse.json({artist:{id:artist.id,name:artist.name,songs:artist.songs,submission:artist.submissions[0]||null,votes}})}catch{return NextResponse.json({error:"Unauthorised"},{status:401})}}

@@ -1,0 +1,5 @@
+import { NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
+import { prisma } from "@/lib/prisma";
+import { createSession } from "@/lib/auth";
+export async function POST(req:Request){const {email,password,displayName}=await req.json(); const cleanEmail=String(email||"").trim().toLowerCase(); const cleanName=String(displayName||"").trim(); if(!cleanEmail||!cleanName||!password)return NextResponse.json({error:"Name, email and password are required."},{status:400}); if(String(password).length<6)return NextResponse.json({error:"Password must be at least 6 characters."},{status:400}); const existing=await prisma.user.findUnique({where:{email:cleanEmail}}); if(existing)return NextResponse.json({error:"An account already exists for that email."},{status:400}); const userCount=await prisma.user.count(); const passwordHash=await bcrypt.hash(password,12); const user=await prisma.user.create({data:{email:cleanEmail,displayName:cleanName,passwordHash,role:userCount===0?"ADMIN":"USER"},select:{id:true,email:true,displayName:true,role:true}}); await createSession(user.id); return NextResponse.json({user})}

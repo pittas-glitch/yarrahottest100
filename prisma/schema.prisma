@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  displayName  String
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  votes       Vote[]
+  submissions ArtistSubmission[]
+}
+
+model Artist {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+
+  songs       Song[]
+  submissions ArtistSubmission[]
+}
+
+model Song {
+  id        String   @id @default(cuid())
+  title     String
+  artistId  String
+  userAdded Boolean  @default(false)
+  addedById String?
+  createdAt DateTime @default(now())
+
+  artist Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  votes  Vote[]
+
+  @@unique([artistId, title])
+  @@index([artistId])
+}
+
+model ArtistSubmission {
+  id          String   @id @default(cuid())
+  userId      String
+  artistId    String
+  lovesArtist Boolean  @default(false)
+  completedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  artist Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, artistId])
+  @@index([userId])
+}
+
+model Vote {
+  id        String   @id @default(cuid())
+  userId    String
+  artistId  String
+  songId    String
+  rating    Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  song Song @relation(fields: [songId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, songId])
+  @@index([userId, artistId])
+}
