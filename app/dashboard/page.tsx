@@ -127,6 +127,7 @@ export default function Dashboard() {
   const [lovesArtist, setLovesArtist] = useState(false);
   const [draftVotes, setDraftVotes] = useState<DraftVote[]>([{ rating: 10 }]);
   const [message, setMessage] = useState("");
+  const [toast, setToast] = useState<string | null>(null);
 
   async function loadMe() {
     const res = await fetch("/api/me");
@@ -159,6 +160,16 @@ export default function Dashboard() {
   useEffect(() => {
     setPage(1);
   }, [tab]);
+
+  useEffect(() => {
+  if (!toast) return;
+
+  const id = setTimeout(() => {
+    setToast(null);
+  }, 3600);
+
+  return () => clearTimeout(id);
+}, [toast]);
 
   async function authSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -253,43 +264,48 @@ export default function Dashboard() {
     setDraftVotes((v) => v.filter((_, i) => i !== index));
   }
 
-  async function submitArtist(skip = false) {
-    if (!detail) return;
+async function submitArtist(skip = false) {
+  if (!detail) return;
 
-    setMessage("");
+  const submittedArtistName = detail.name;
 
-    const votes = skip
-      ? []
-      : draftVotes
-          .map((v) => ({
-            songId: v.songId,
-            otherTitle: v.otherTitle?.trim(),
-            rating: Number(v.rating),
-          }))
-          .filter((v) => v.songId || v.otherTitle);
+  setMessage("");
 
-    const res = await fetch(`/api/artists/${detail.id}/submit`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        lovesArtist,
-        votes,
-      }),
-    });
+  const votes = skip
+    ? []
+    : draftVotes
+        .map((v) => ({
+          songId: v.songId,
+          otherTitle: v.otherTitle?.trim(),
+          rating: Number(v.rating),
+        }))
+        .filter((v) => v.songId || v.otherTitle);
 
-    const data = await res.json();
+  const res = await fetch(`/api/artists/${detail.id}/submit`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      lovesArtist,
+      votes,
+    }),
+  });
 
-    if (!res.ok) {
-      setMessage(data.error || "Could not save votes.");
-      return;
-    }
+  const data = await res.json();
 
-    setMessage("Saved. Artist moved to Complete.");
-    await loadArtists();
-    await openArtist(detail.id);
+  if (!res.ok) {
+    setMessage(data.error || "Could not save votes.");
+    return;
   }
+
+  await loadArtists();
+
+  setSelectedArtistId(null);
+  setDetail(null);
+  setMessage("");
+  setToast(`${submittedArtistName} submitted. Thanks!`);
+}
 
   if (!user) {
     return (
@@ -362,6 +378,17 @@ export default function Dashboard() {
 
   return (
     <main className="app-page">
+        {toast && (
+  <div className="success-toast-wrap">
+    <div className="success-toast">
+      <div className="success-toast-face">🙂</div>
+      <div>
+        <p className="success-toast-title">{toast}</p>
+        <p className="success-toast-copy">Locked in for now. You can still edit before voting closes.</p>
+      </div>
+    </div>
+  </div>
+)}
       <div className="mobile-shell dashboard-stack">
         {!selectedArtistId && (
           <>

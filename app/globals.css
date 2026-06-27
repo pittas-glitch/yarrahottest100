@@ -1766,3 +1766,74 @@ textarea {
   font-weight: 950;
 }
 
+/* ---------- Success toast ---------- */
+
+.success-toast-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 18px;
+  z-index: 80;
+  display: flex;
+  justify-content: center;
+  padding: 0 18px;
+  pointer-events: none;
+}
+
+.success-toast {
+  width: 100%;
+  max-width: 430px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px;
+  border-radius: 24px;
+  color: var(--black);
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(17, 16, 20, 0.08);
+  box-shadow:
+    0 18px 45px rgba(17, 16, 20, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(18px);
+  animation: toastSlideIn 260ms ease-out;
+}
+
+.success-toast-face {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--yellow), var(--coral));
+  font-size: 25px;
+  box-shadow: 0 10px 22px rgba(242, 84, 73, 0.2);
+}
+
+.success-toast-title {
+  margin: 0;
+  color: var(--black);
+  font-size: 15px;
+  line-height: 1.15;
+  font-weight: 950;
+}
+
+.success-toast-copy {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 750;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
