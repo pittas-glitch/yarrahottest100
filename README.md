@@ -5,7 +5,7 @@ Mobile-first private voting app.
 ## Included
 - Self-register accounts
 - One account = one voting entry
-- Countdown to 20 December 2026, 9:00pm Melbourne time
+- Countdown to 4 January 2027, 11:59pm AEDT
 - 🔒 Voting Complete state and locked voting after countdown
 - Incomplete / Complete tabs
 - Vote 0–2 songs per artist, or up to 5 if “love artist” is ticked
@@ -25,4 +25,4 @@ Mobile-first private voting app.
 9. Open `http://localhost:3000`.
 
 ## Vercel
-Add `DATABASE_URL`, `JWT_SECRET`, and `NEXT_PUBLIC_VOTING_LOCK_ISO` as environment variables. Run `npx prisma migrate deploy` and `npx prisma db seed` against production before sharing the site.
+Add `DATABASE_URL`, `JWT_SECRET`, and `NEXT_PUBLIC_VOTING_LOCK_ISO=2027-01-04T23:59:00+11:00` as environment variables. Rebuild and redeploy after changing the deadline. Run `npx prisma migrate deploy` and `npx prisma db seed` against production before sharing the site.

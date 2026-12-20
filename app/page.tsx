@@ -1,10 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { VOTING_LOCK_ISO as LOCK_ISO, VOTING_LABEL } from "@/lib/voting";
 import { useEffect, useState } from "react";
-
-const LOCK_ISO =
-  process.env.NEXT_PUBLIC_VOTING_LOCK_ISO || "2026-12-20T21:00:00+11:00";
 
 function pad(n: number) {
   return String(n).padStart(2, "0");
@@ -56,7 +54,7 @@ function LandingCountdown() {
       </div>
 
       <p className="landing-countdown-date">
-        20 Dec 2026 · 9pm Melbourne time
+        {VOTING_LABEL}
       </p>
     </div>
   );

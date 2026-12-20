@@ -1,5 +1,6 @@
 "use client";
 
+import { VOTING_LOCK_ISO as LOCK_ISO, VOTING_LABEL } from "@/lib/voting";
 import { useEffect, useMemo, useState } from "react";
 
 type User = {
@@ -41,9 +42,6 @@ type DraftVote = {
   otherTitle?: string;
   rating: number;
 };
-
-const LOCK_ISO =
-  process.env.NEXT_PUBLIC_VOTING_LOCK_ISO || "2026-12-20T21:00:00+11:00";
 
 const PAGE_SIZE = 20;
 
@@ -105,7 +103,7 @@ function Countdown() {
           <span>Secs</span>
         </div>
 
-        <p className="countdown-date">20 Dec 2026 · 9pm Melbourne time</p>
+        <p className="countdown-date">{VOTING_LABEL}</p>
       </div>
     </section>
   );
